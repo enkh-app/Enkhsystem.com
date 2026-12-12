@@ -103,6 +103,20 @@ test('valid restore preserves active snapshot and original backup without cloud 
   assert.deepEqual(snapshot.workspace, active);
 });
 
+test('explicit recovery can preserve the active workspace as a local backup before import', () => {
+  const active = store.exports.createSession(store.exports.emptyWorkspace(), 'chat', 'private title').state;
+  const storage = memoryStorage(JSON.stringify(active));
+  assert.equal(store.exports.preserveLocalWorkspaceBackup(storage), true);
+  assert.deepEqual(JSON.parse(storage.getItem(store.exports.WORKSPACE_BACKUP_KEY)), active);
+});
+
+test('local workspace export returns validated data without changing storage', () => {
+  const active = store.exports.createSession(store.exports.emptyWorkspace(), 'action', 'export').state;
+  const storage = memoryStorage(JSON.stringify(active)); const before = new Map(storage.values);
+  assert.deepEqual(JSON.parse(store.exports.exportLocalWorkspace(storage)), active);
+  assert.deepEqual([...storage.values], [...before]);
+});
+
 test('malformed backup is rejected without touching current local data', () => {
   const active = store.exports.createSession(store.exports.emptyWorkspace(), 'chat', 'active').state;
   const storage = memoryStorage(JSON.stringify(active)); storage.values.set(store.exports.WORKSPACE_BACKUP_KEY, '{broken');

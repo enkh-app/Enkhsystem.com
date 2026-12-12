@@ -211,6 +211,27 @@ export function replaceWorkspaceSafely(next: WorkspaceState, storage?: StorageLi
   } catch { return false; }
 }
 
+export function preserveLocalWorkspaceBackup(storage?: StorageLike): boolean {
+  const target = storageOrNull(storage);
+  if (!target) return false;
+  try {
+    const current = target.getItem(WORKSPACE_STORAGE_KEY);
+    if (!current || !validRecoveryState(JSON.parse(current))) return false;
+    target.setItem(WORKSPACE_BACKUP_KEY, current);
+    return true;
+  } catch { return false; }
+}
+
+export function exportLocalWorkspace(storage?: StorageLike): string | null {
+  const target = storageOrNull(storage);
+  if (!target) return null;
+  try {
+    const current = target.getItem(WORKSPACE_STORAGE_KEY);
+    if (!current || !validRecoveryState(JSON.parse(current))) return null;
+    return current;
+  } catch { return null; }
+}
+
 export function inspectWorkspaceBackup(storage?: StorageLike): BackupInspection {
   const empty = { exists: false, valid: false, sessionCount: 0, counts: { chat: 0, search: 0, action: 0 } };
   const target = storageOrNull(storage);

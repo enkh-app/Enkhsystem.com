@@ -3,19 +3,22 @@ import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { workspaceRecoveryText, translateWorkspaceRecoveryNotice, RecoveryCopyKey } from '../workspace-recovery-copy';
+import { requireWorkspaceOwner } from '../workspace-owner';
 import { AppHeader } from '../components/app-header';
 import { SeoHead } from '../components/seo-head';
 import { AdminApiError, getAuthState, getCloudWorkspace, importCloudWorkspace, syncCloudWorkspace } from '../api';
-import { actionIdForSession, BackupInspection, clearWorkspace, deleteSession, inspectWorkspaceBackup, loadWorkspace, replaceWorkspaceSafely, restoreWorkspaceBackup, saveWorkspace, workspaceSessionLabel, WorkspaceSession, WorkspaceState } from '../workspace-store';
+import { actionIdForSession, BackupInspection, clearWorkspace, deleteSession, exportLocalWorkspace, inspectWorkspaceBackup, loadWorkspace, preserveLocalWorkspaceBackup, replaceWorkspaceSafely, restoreWorkspaceBackup, saveWorkspace, workspaceSessionLabel, WorkspaceSession, WorkspaceState } from '../workspace-store';
 import { backgroundWorkspaceSync, workspaceSyncLabel, WorkspaceSyncSnapshot } from '../workspace-sync';
 import { syncLabelKey, useI18n } from '../i18n';
 
 export default function WorkspaceScreen() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const r = (key: RecoveryCopyKey, values?: Record<string,string|number>) => workspaceRecoveryText(language, key, values);
   const [state, setState] = useState<WorkspaceState>({ version: 1, sessions: [], entries: [] });
   const [issue, setIssue] = useState<'unavailable' | 'corrupt' | undefined>();
   const [confirming, setConfirming] = useState('');
-  const [cloud, setCloud] = useState<{ authenticated: boolean; revision: number; workspace: WorkspaceState | null }>({ authenticated: false, revision: 0, workspace: null });
+  const [cloud, setCloud] = useState<{ authenticated: boolean; ownerId?: string; revision: number; workspace: WorkspaceState | null }>({ authenticated: false, revision: 0, workspace: null });
   const [cloudBusy, setCloudBusy] = useState(false);
   const [cloudNotice, setCloudNotice] = useState('');
   const [backup, setBackup] = useState<BackupInspection>(() => inspectWorkspaceBackup());
@@ -38,39 +41,49 @@ export default function WorkspaceScreen() {
     let active = true;
     void (async () => {
       try {
-        const auth = await getAuthState();
-        if (!auth.authenticated || !active) return;
+        const ownerId = await requireWorkspaceOwner();
+        if (!active) return;
         const remote = await getCloudWorkspace();
-        if (active) setCloud({ authenticated: true, revision: remote.revision, workspace: remote.workspace as WorkspaceState | null });
-      } catch { if (active) setCloudNotice('Cloud workspace төлөвийг шалгаж чадсангүй. Local history хэвээр байна.'); }
+        if (active) setCloud({ authenticated: true, ownerId, revision: remote.revision, workspace: remote.workspace as WorkspaceState | null });
+      } catch { if (active) setCloudNotice(r('cloudUnavailable')); }
     })();
     return () => { active = false; };
   }, []));
 
   const importLocal = async () => {
     setCloudBusy(true); setCloudNotice('');
-    try { const saved = await importCloudWorkspace(state); setCloud({ authenticated: true, revision: saved.revision, workspace: saved.workspace as WorkspaceState }); await backgroundWorkspaceSync.bind(saved.revision, state); setCloudNotice('Local workspace cloud-д аюулгүй import хийгдлээ.'); }
-    catch (error) { setCloudNotice(error instanceof AdminApiError && error.status === 409 ? 'Cloud workspace аль хэдийн байна. Эхлээд cloud copy-г ачаална уу.' : 'Import амжилтгүй. Local history өөрчлөгдөөгүй.'); }
+    if (cloud.workspace) { setCloudNotice(r('noMerge')); setCloudBusy(false); return; }
+    if (!preserveLocalWorkspaceBackup()) { setCloudNotice(r('backupBeforeImport')); setCloudBusy(false); return; }
+    try { await requireWorkspaceOwner(cloud.ownerId || ''); const saved = await importCloudWorkspace(state, cloud.ownerId); setCloud({ authenticated: true, ownerId: cloud.ownerId, revision: saved.revision, workspace: saved.workspace as WorkspaceState }); await backgroundWorkspaceSync.bind(saved.revision, state, cloud.ownerId); setBackup(inspectWorkspaceBackup()); setCloudNotice(r('imported')); }
+    catch (error) { setCloudNotice(error instanceof AdminApiError && error.code === 'WORKSPACE_IDENTITY_CONFLICT' ? r('cloudUnavailable') : error instanceof AdminApiError && error.status === 409 ? r('cloudExists') : r('importFailed')); }
     finally { setCloudBusy(false); }
   };
   const syncLocal = async () => {
     setCloudBusy(true); setCloudNotice('');
-    try { const expectedRevision = backgroundWorkspaceSync.getSnapshot().revision || cloud.revision; const saved = await syncCloudWorkspace(state, expectedRevision); setCloud({ authenticated: true, revision: saved.revision, workspace: saved.workspace as WorkspaceState }); await backgroundWorkspaceSync.bind(saved.revision, state); setCloudNotice('Cloud workspace шинэчлэгдлээ.'); }
-    catch (error) { setCloudNotice(error instanceof AdminApiError && error.status === 409 ? 'Өөр төхөөрөмж дээр cloud workspace өөрчлөгдсөн. Cloud copy-г дахин ачаална уу.' : 'Sync амжилтгүй. Local history өөрчлөгдөөгүй.'); }
+    try { await requireWorkspaceOwner(cloud.ownerId || ''); if (sync.phase === 'conflict') throw new Error('WORKSPACE_RECOVERY_REQUIRED'); const expectedRevision = backgroundWorkspaceSync.getSnapshot().revision || cloud.revision; const saved = await syncCloudWorkspace(state, expectedRevision, cloud.ownerId); setCloud({ authenticated: true, revision: saved.revision, workspace: saved.workspace as WorkspaceState }); await backgroundWorkspaceSync.bind(saved.revision, state); setCloudNotice(r('synced')); }
+    catch (error) { setCloudNotice(error instanceof AdminApiError && error.status === 409 ? r('conflict') : r('syncFailed')); }
     finally { setCloudBusy(false); }
   };
-  const loadCloud = () => {
-    if (cloud.workspace && replaceWorkspaceSafely(cloud.workspace)) { setState(cloud.workspace); setBackup(inspectWorkspaceBackup()); void backgroundWorkspaceSync.bind(cloud.revision, cloud.workspace); setCloudNotice('Cloud copy ачааллаа. Өмнөх local copy backup хэлбэрээр хадгалагдсан.'); }
-    else setCloudNotice('Cloud copy ачаалж чадсангүй. Local history өөрчлөгдөөгүй.');
+  const loadCloud = async () => {
+    try { await requireWorkspaceOwner(cloud.ownerId || ''); } catch { setCloudNotice(r('cloudUnavailable')); return; }
+    if (cloud.workspace && replaceWorkspaceSafely(cloud.workspace)) { setState(cloud.workspace); setBackup(inspectWorkspaceBackup()); void backgroundWorkspaceSync.bind(cloud.revision, cloud.workspace, cloud.ownerId); setCloudNotice(r('cloudLoaded')); }
+    else setCloudNotice(r('cloudLoadFailed'));
   };
   const restoreBackup = () => {
     const restored = restoreWorkspaceBackup();
-    if (!restored) { setCloudNotice('Backup schema буруу эсвэл сэргээх боломжгүй. Одоогийн local workspace өөрчлөгдөөгүй.'); setConfirmingRestore(false); return; }
+    if (!restored) { setCloudNotice(r('invalidRestore')); setConfirmingRestore(false); return; }
     setState(restored.state);
     setBackup(inspectWorkspaceBackup());
     backgroundWorkspaceSync.markLocalDivergent();
     setConfirmingRestore(false);
-    setCloudNotice(`Backup local workspace-д сэргээгдлээ. Cloud revision ${cloud.revision} өөрчлөгдөөгүй; бэлэн болсон үед manual sync хийнэ.`);
+    setCloudNotice(r('restored',{revision:cloud.revision}));
+  };
+  const exportLocal = () => {
+    const raw = exportLocalWorkspace();
+    if (!raw || typeof document === 'undefined') { setCloudNotice(r('exportUnavailable')); return; }
+    const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
+    const link = document.createElement('a'); link.href = url; link.download = 'enkh-workspace-backup.json'; link.click(); URL.revokeObjectURL(url);
+    setCloudNotice(r('exported'));
   };
 
   const open = (session: WorkspaceSession) => {
@@ -89,7 +102,7 @@ export default function WorkspaceScreen() {
 
   return (
     <SafeAreaView style={styles.page}>
-      <SeoHead title="ENKH Workspace" description="ENKH дээр хадгалсан хувийн яриа, хайлт, тооцоолол болон нооргуудын workspace." path="/workspace" noIndex />
+      <SeoHead title="ENKH Workspace" description={r('description')} path="/workspace" noIndex />
       <AppHeader active="workspace" />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.headingRow}>
@@ -97,21 +110,21 @@ export default function WorkspaceScreen() {
           <Pressable accessibilityRole="button" onPress={() => router.push('/chat')} style={styles.newButton}><Text style={styles.newButtonText}>{t('workspace.newChat')}</Text></Pressable>
         </View>
 
-        {issue && <View style={styles.notice}><Text style={styles.noticeTitle}>{issue === 'corrupt' ? 'History өгөгдөл уншигдсангүй' : 'Browser storage ашиглах боломжгүй'}</Text><Text style={styles.noticeText}>ENKH хоосон workspace-ээр аюулгүй үргэлжилж байна.</Text></View>}
+        {issue && <View style={styles.notice}><Text style={styles.noticeTitle}>{issue === 'corrupt' ? r('corrupt') : r('storageUnavailable')}</Text><Text style={styles.noticeText}>{r('safeEmpty')}</Text></View>}
 
-          {cloud.authenticated && <View style={styles.cloudCard}><Text style={styles.cardEyebrow}>{t('workspace.cloud')}</Text><Text style={styles.cloudStatus}>{t(syncLabelKey(sync.phase))}</Text><Text style={styles.noticeText}>{cloud.workspace ? t('account.cloudActive') : t('workspace.empty')}</Text><View style={styles.cloudActions}>{!cloud.workspace ? <Pressable disabled={cloudBusy} accessibilityRole="button" onPress={() => void importLocal()} style={styles.newButton}><Text style={styles.newButtonText}>{t('workspace.import')}</Text></Pressable> : <><Pressable disabled={cloudBusy} accessibilityRole="button" onPress={() => void syncLocal()} style={styles.newButton}><Text style={styles.newButtonText}>{t('workspace.sync')}</Text></Pressable><Pressable disabled={cloudBusy} accessibilityRole="button" onPress={loadCloud} style={styles.cancel}><Text style={styles.cancelText}>{t('workspace.load')}</Text></Pressable></>}</View><Pressable accessibilityRole="button" onPress={() => setShowCloudDetails((value) => !value)} style={styles.detailsButton}><Text style={styles.detailsText}>{showCloudDetails ? t('common.hideDetails') : t('common.details')}</Text></Pressable>{showCloudDetails && <Text style={styles.secondaryMeta}>Cloud revision {cloud.revision}</Text>}</View>}
-        {!!cloudNotice && <Text accessibilityLiveRegion="polite" style={styles.warning}>{cloudNotice}</Text>}
+          {cloud.authenticated && <View style={styles.cloudCard}><Text style={styles.cardEyebrow}>{t('workspace.cloud')}</Text><Text style={styles.cloudStatus}>{sync.recovery ? r('recoveryRequired') : t(syncLabelKey(sync.phase))}</Text><Text style={styles.noticeText}>{!!sync.recovery ? r('legacySummary', {total:state.sessions.length,chat:state.sessions.filter(x=>x.type==='chat').length,search:state.sessions.filter(x=>x.type==='search').length,action:state.sessions.filter(x=>x.type==='action').length}) : cloud.workspace ? t('account.cloudActive') : t('workspace.empty')}</Text><View style={styles.cloudActions}>{!!sync.recovery ? <>{cloud.workspace ? <Pressable disabled={cloudBusy} accessibilityRole="button" onPress={loadCloud} style={styles.newButton}><Text style={styles.newButtonText}>{r('continueCloud')}</Text></Pressable> : <Pressable disabled={cloudBusy} accessibilityRole="button" onPress={() => void importLocal()} style={styles.newButton}><Text style={styles.newButtonText}>{r('associate')}</Text></Pressable>}<Pressable accessibilityRole="button" onPress={() => { if (preserveLocalWorkspaceBackup()) { setBackup(inspectWorkspaceBackup()); setCloudNotice(r('backupSaved')); } else setCloudNotice(r('backupFailed')); }} style={styles.cancel}><Text style={styles.cancelText}>{r('preserve')}</Text></Pressable><Pressable accessibilityRole="button" onPress={exportLocal} style={styles.cancel}><Text style={styles.cancelText}>{r('export')}</Text></Pressable></> : !cloud.workspace ? <Pressable disabled={cloudBusy} accessibilityRole="button" onPress={() => void importLocal()} style={styles.newButton}><Text style={styles.newButtonText}>{t('workspace.import')}</Text></Pressable> : <><Pressable disabled={cloudBusy} accessibilityRole="button" onPress={() => void syncLocal()} style={styles.newButton}><Text style={styles.newButtonText}>{t('workspace.sync')}</Text></Pressable><Pressable disabled={cloudBusy} accessibilityRole="button" onPress={loadCloud} style={styles.cancel}><Text style={styles.cancelText}>{t('workspace.load')}</Text></Pressable></>}</View><Pressable accessibilityRole="button" onPress={() => setShowCloudDetails((value) => !value)} style={styles.detailsButton}><Text style={styles.detailsText}>{showCloudDetails ? t('common.hideDetails') : t('common.details')}</Text></Pressable>{showCloudDetails && <Text style={styles.secondaryMeta}>Cloud revision {cloud.revision}</Text>}</View>}
+        {!!cloudNotice && <Text accessibilityLiveRegion="polite" style={styles.warning}>{translateWorkspaceRecoveryNotice(cloudNotice,language,{revision:cloud.revision})}</Text>}
 
         {backup.exists && <View style={styles.backupCard}>
-          <Text style={styles.cardEyebrow}>СЭРГЭЭЛТИЙН BACKUP</Text><Text style={styles.backupTitle}>Local backup {backup.valid ? 'бэлэн' : 'уншигдсангүй'}</Text>
+          <Text style={styles.cardEyebrow}>{r('backupHeading')}</Text><Text style={styles.backupTitle}>Local backup {backup.valid ? r('ready') : r('unreadable')}</Text>
           {backup.valid ? <>
-            <Text style={styles.noticeText}>Нийт {backup.sessionCount} ажил · Chat {backup.counts.chat} · Хайлт {backup.counts.search} · Бусад ажил {backup.counts.action}</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowBackupDetails((value) => !value)} style={styles.detailsButton}><Text style={styles.detailsText}>{showBackupDetails ? 'Backup мэдээллийг нуух' : 'Backup мэдээлэл'}</Text></Pressable>{showBackupDetails && <Text style={styles.backupMeta}>Schema v{backup.schemaVersion}{backup.timestamp ? ` · Сүүлийн local update: ${new Date(backup.timestamp).toLocaleString()}` : ''}</Text>}
-            {confirmingRestore ? <View style={styles.restoreConfirm}><Text style={styles.confirmText}>Одоогийн local copy тусдаа snapshot болж хадгалагдана. Cloud revision {cloud.revision} өөрчлөгдөхгүй. Backup-аас сэргээх үү?</Text><Pressable accessibilityRole="button" onPress={restoreBackup} style={styles.confirmDelete}><Text style={styles.confirmDeleteText}>Сэргээх</Text></Pressable><Pressable accessibilityRole="button" onPress={() => setConfirmingRestore(false)} style={styles.cancel}><Text style={styles.cancelText}>Болих</Text></Pressable></View> : <Pressable accessibilityRole="button" onPress={() => setConfirmingRestore(true)} style={styles.restoreButton}><Text style={styles.restoreButtonText}>Backup-аас сэргээх</Text></Pressable>}
-          </> : <Text style={styles.noticeText}>Backup schema баталгаажаагүй тул restore хаалттай. Одоогийн local data өөрчлөгдөөгүй.</Text>}
+            <Text style={styles.noticeText}>{r('summary',{total:backup.sessionCount,...backup.counts})}</Text>
+            <Pressable accessibilityRole="button" onPress={() => setShowBackupDetails((value) => !value)} style={styles.detailsButton}><Text style={styles.detailsText}>{showBackupDetails ? r('hideBackup') : r('backupDetails')}</Text></Pressable>{showBackupDetails && <Text style={styles.backupMeta}>Schema v{backup.schemaVersion}{backup.timestamp ? ` · ${r('updated',{time:new Date(backup.timestamp).toLocaleString()})}` : ''}</Text>}
+            {confirmingRestore ? <View style={styles.restoreConfirm}><Text style={styles.confirmText}>{r('restoreConfirm',{revision:cloud.revision})}</Text><Pressable accessibilityRole="button" onPress={restoreBackup} style={styles.confirmDelete}><Text style={styles.confirmDeleteText}>{r('restore')}</Text></Pressable><Pressable accessibilityRole="button" onPress={() => setConfirmingRestore(false)} style={styles.cancel}><Text style={styles.cancelText}>{r('cancel')}</Text></Pressable></View> : <Pressable accessibilityRole="button" onPress={() => setConfirmingRestore(true)} style={styles.restoreButton}><Text style={styles.restoreButtonText}>{r('restoreBackup')}</Text></Pressable>}
+          </> : <Text style={styles.noticeText}>{r('invalidBackup')}</Text>}
         </View>}
 
-        {!state.sessions.length ? (
+        {!!sync.recovery ? null : !state.sessions.length ? (
           <View style={styles.empty}><Text style={styles.emptyTitle}>{t('workspace.empty')}</Text></View>
         ) : (
           <View style={styles.list}>
@@ -120,14 +133,14 @@ export default function WorkspaceScreen() {
                 <Pressable accessibilityRole="link" accessibilityLabel={`${session.title} session нээх`} onPress={() => open(session)} style={({ pressed }) => [styles.openArea, pressed && styles.pressed]}>
                   <Text style={styles.kind}>{workspaceSessionLabel(state, session)}</Text><Text numberOfLines={2} style={styles.sessionTitle}>{session.title}</Text><Text style={styles.date}>{new Date(session.updatedAt).toLocaleString()}</Text>
                 </Pressable>
-                {confirming === session.id ? <View accessibilityLiveRegion="polite" style={styles.confirm}><Text style={styles.confirmText}>Устгах уу?</Text><Pressable accessibilityRole="button" accessibilityLabel={`${session.title} session устгахыг батлах`} onPress={() => remove(session)} style={styles.confirmDelete}><Text style={styles.confirmDeleteText}>Тийм</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel="Устгахыг болих" onPress={() => setConfirming('')} style={styles.cancel}><Text style={styles.cancelText}>Үгүй</Text></Pressable></View> : <Pressable accessibilityRole="button" accessibilityLabel={`${session.title} session устгах`} onPress={() => setConfirming(session.id)} style={styles.deleteButton}><Text style={styles.deleteText}>Устгах</Text></Pressable>}
+                {confirming === session.id ? <View accessibilityLiveRegion="polite" style={styles.confirm}><Text style={styles.confirmText}>{r('deleteQuestion')}</Text><Pressable accessibilityRole="button" accessibilityLabel={`${session.title} session устгахыг батлах`} onPress={() => remove(session)} style={styles.confirmDelete}><Text style={styles.confirmDeleteText}>{r('yes')}</Text></Pressable><Pressable accessibilityRole="button" accessibilityLabel={r('cancelDelete')} onPress={() => setConfirming('')} style={styles.cancel}><Text style={styles.cancelText}>{r('no')}</Text></Pressable></View> : <Pressable accessibilityRole="button" accessibilityLabel={`${session.title} session устгах`} onPress={() => setConfirming(session.id)} style={styles.deleteButton}><Text style={styles.deleteText}>{r('delete')}</Text></Pressable>}
               </View>
             ))}
           </View>
         )}
 
-        {!!state.sessions.length && (confirming === 'all' ? <View style={styles.clearConfirm}><Text style={styles.confirmText}>Бүх local history-г устгах уу?</Text><Pressable accessibilityRole="button" onPress={clearAll} style={styles.confirmDelete}><Text style={styles.confirmDeleteText}>Бүгдийг устгах</Text></Pressable><Pressable accessibilityRole="button" onPress={() => setConfirming('')} style={styles.cancel}><Text style={styles.cancelText}>Болих</Text></Pressable></View> : <Pressable accessibilityRole="button" accessibilityLabel="Бүх local history цэвэрлэх" onPress={() => setConfirming('all')} style={styles.clearButton}><Text style={styles.clearText}>Бүх history-г цэвэрлэх</Text></Pressable>)}
-        <Text style={styles.privacy}>Таны local ажлууд болон сэргээх backup энэ browser-д хадгалагдана. Backup сэргээхэд cloud автоматаар өөрчлөгдөхгүй.</Text>
+        {!!state.sessions.length && (confirming === 'all' ? <View style={styles.clearConfirm}><Text style={styles.confirmText}>{r('clearQuestion')}</Text><Pressable accessibilityRole="button" onPress={clearAll} style={styles.confirmDelete}><Text style={styles.confirmDeleteText}>{r('clearAll')}</Text></Pressable><Pressable accessibilityRole="button" onPress={() => setConfirming('')} style={styles.cancel}><Text style={styles.cancelText}>{r('cancel')}</Text></Pressable></View> : <Pressable accessibilityRole="button" accessibilityLabel={r('clearLabel')} onPress={() => setConfirming('all')} style={styles.clearButton}><Text style={styles.clearText}>{r('clearHistory')}</Text></Pressable>)}
+        <Text style={styles.privacy}>{r('privacy')}</Text>
       </ScrollView>
     </SafeAreaView>
   );

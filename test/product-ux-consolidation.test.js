@@ -35,7 +35,7 @@ test('cloud and backup technical metadata are secondary while safety actions rem
   const workspace = read('src/app/workspace.tsx');
   assert.match(workspace, /syncLabelKey\(sync\.phase\)/);
   assert.match(workspace, /showCloudDetails/); assert.match(workspace, /showBackupDetails/);
-  assert.match(workspace, /workspace\.sync/); assert.match(workspace, /Backup-аас сэргээх/);
+  assert.match(workspace, /workspace\.sync/); assert.match(workspace, /r\('restoreBackup'\)/); assert.match(read('src/workspace-recovery-copy.ts'), /Backup-аас сэргээх/);
   assert.match(workspace, /backgroundWorkspaceSync\.schedule/);
 });
 

@@ -2,7 +2,7 @@ import { AdminApiError, getAuthState, getCloudWorkspace, syncCloudWorkspace } fr
 import { loadWorkspace, WorkspaceState } from './workspace-store';
 
 export type WorkspaceSyncPhase = 'local' | 'syncing' | 'synced' | 'pending' | 'conflict';
-export type WorkspaceSyncSnapshot = { phase: WorkspaceSyncPhase; revision: number };
+export type WorkspaceSyncSnapshot = { phase: WorkspaceSyncPhase; revision: number; recovery?: 'legacy_identity' | 'account_mismatch' };
 type StorageLike = { getItem(key: string): string | null; setItem(key: string, value: string): void };
 type Dependencies = {
   getAuthState: typeof getAuthState;
@@ -40,14 +40,13 @@ export function createWorkspaceSyncCoordinator(overrides: Partial<Dependencies> 
   let inFlight = false;
   const listeners = new Set<() => void>();
 
-  const publish = (phase: WorkspaceSyncPhase, revision = snapshot.revision) => { snapshot = { phase, revision }; listeners.forEach((listener) => listener()); };
-  const readMeta = () => { try { const raw = deps.storage()?.getItem(META_KEY); return raw ? JSON.parse(raw) as { ownerKey?: string; revision?: number } : {}; } catch { return {}; } };
-  const writeMeta = () => { try { deps.storage()?.setItem(META_KEY, JSON.stringify({ ownerKey, revision: snapshot.revision })); } catch {} };
+  const publish = (phase: WorkspaceSyncPhase, revision = snapshot.revision, recovery?: 'legacy_identity' | 'account_mismatch') => { snapshot = { phase, revision, ...(recovery ? { recovery } : {}) }; listeners.forEach((listener) => listener()); };
+  const readMeta = () => { try { const raw = deps.storage()?.getItem(META_KEY); return raw ? JSON.parse(raw) as { identityVersion?: number; ownerKey?: string; revision?: number } : {}; } catch { return {}; } };
+  const writeMeta = () => { try { deps.storage()?.setItem(META_KEY, JSON.stringify({ identityVersion: 2, ownerKey, revision: snapshot.revision })); } catch {} };
   const currentAccountKey = async () => {
     const auth = await deps.getAuthState();
     if (!auth.authenticated) return '';
-    if (auth.user?.accountId) return `account:${auth.user.accountId}`;
-    if (auth.user?.email) return deps.fingerprint(auth.user.email);
+    if (auth.user?.workspaceOwnerId) return `workspace-owner:${auth.user.workspaceOwnerId}`;
     return '';
   };
 
@@ -72,8 +71,9 @@ export function createWorkspaceSyncCoordinator(overrides: Partial<Dependencies> 
         const remote = await deps.getCloudWorkspace();
         const meta = readMeta();
         ownerKey = key;
+        if (meta.ownerKey && meta.identityVersion !== 2) { enabled = false; publish('conflict', remote.revision, 'legacy_identity'); return; }
         if (!remote.workspace) { enabled = false; publish('local', 0); return; }
-        if (meta.ownerKey && meta.ownerKey !== key) { enabled = false; publish('conflict', remote.revision); return; }
+        if (meta.ownerKey && meta.ownerKey !== key) { enabled = false; publish('conflict', remote.revision, 'account_mismatch'); return; }
         if (!meta.ownerKey && !sameWorkspace(local, remote.workspace)) { enabled = false; publish('conflict', remote.revision); return; }
         if (meta.ownerKey === key && Number(meta.revision) !== remote.revision) { enabled = false; publish('conflict', remote.revision); return; }
         enabled = true;
@@ -102,8 +102,8 @@ export function createWorkspaceSyncCoordinator(overrides: Partial<Dependencies> 
     try {
       const key = await currentAccountKey();
       if (!key) { publish('pending'); scheduleTransientRetry(); return; }
-      if (key !== ownerKey) { enabled = false; publish('conflict'); return; }
-      const result = await deps.syncCloudWorkspace(state, snapshot.revision);
+      if (key !== ownerKey) { enabled = false; publish('conflict', snapshot.revision, 'account_mismatch'); return; }
+      const result = await deps.syncCloudWorkspace(state, snapshot.revision, ownerKey.slice("workspace-owner:".length));
       retryAttempts = 0;
       publish('synced', result.revision);
       writeMeta();
@@ -121,6 +121,7 @@ export function createWorkspaceSyncCoordinator(overrides: Partial<Dependencies> 
   };
 
   const schedule = (state: WorkspaceState) => {
+    if (snapshot.recovery) return;
     latest = state; generation += 1; publish('pending');
     if (retryTimer) { deps.clearTimer(retryTimer); retryTimer = null; }
     void initialize(state).then(() => {
@@ -130,9 +131,9 @@ export function createWorkspaceSyncCoordinator(overrides: Partial<Dependencies> 
     });
   };
 
-  const bind = async (revision: number, workspace: WorkspaceState) => {
-    const key = ownerKey || await currentAccountKey();
-    if (!key) return;
+  const bind = async (revision: number, workspace: WorkspaceState, expectedOwnerId?: string) => {
+    const key = await currentAccountKey();
+    if (!key || (expectedOwnerId && key !== `workspace-owner:${expectedOwnerId}`)) return;
     ownerKey = key; enabled = true; initialized = true; latest = null;
     publish('synced', revision); writeMeta();
   };

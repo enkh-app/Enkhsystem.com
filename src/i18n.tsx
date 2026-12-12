@@ -94,4 +94,4 @@ export function LanguageProvider({children}:{children:ReactNode}) {
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 export function useI18n(){const value=useContext(I18nContext);if(!value)throw new Error('useI18n must be used inside LanguageProvider');return value;}
-export function syncLabelKey(phase:string):TranslationKey{return phase==='syncing'?'sync.syncing':phase==='saved'?'sync.saved':phase==='pending'?'sync.pending':phase==='conflict'?'sync.conflict':phase==='disabled'?'sync.disabled':'sync.local';}
+export function syncLabelKey(phase:string):TranslationKey{return phase==='syncing'?'sync.syncing':(phase==='saved'||phase==='synced')?'sync.saved':phase==='pending'?'sync.pending':phase==='conflict'?'sync.conflict':phase==='disabled'?'sync.disabled':'sync.local';}

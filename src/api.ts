@@ -87,14 +87,14 @@ export type AdminDashboardData = {
 };
 
 export class AdminApiError extends Error {
-  constructor(public status: number) { super(`Admin API error: ${status}`); }
+  constructor(public status: number, public code?: 'WORKSPACE_IDENTITY_CONFLICT') { super(`Admin API error: ${status}`); }
 }
 
 export class ActionApiError extends Error {
   constructor(public status: number) { super(`Action API error: ${status}`); }
 }
 
-export type AuthUser = { accountId?: string; name: string; email: string; picture: string };
+export type AuthUser = { accountId?: string; workspaceOwnerId?: string; name: string; email: string; picture: string };
 export type AuthState = { authenticated: boolean; admin: boolean; pageAdmin?: boolean; user?: AuthUser };
 
 export type AdminOverview = {
@@ -138,17 +138,18 @@ export async function getCloudWorkspace(): Promise<{ revision: number; workspace
   return { revision: Number(payload.revision || 0), workspace: payload.workspace ?? null };
 }
 
-export async function importCloudWorkspace(workspace: unknown) {
-  return writeCloudWorkspace('/api/workspace/import', 'POST', { workspace });
+export async function importCloudWorkspace(workspace: unknown, workspaceOwnerId?: string) {
+  return writeCloudWorkspace('/api/workspace/import', 'POST', { workspace }, workspaceOwnerId);
 }
 
-export async function syncCloudWorkspace(workspace: unknown, expectedRevision: number) {
-  return writeCloudWorkspace('/api/workspace', 'PUT', { workspace, expectedRevision });
+export async function syncCloudWorkspace(workspace: unknown, expectedRevision: number, workspaceOwnerId?: string) {
+  return writeCloudWorkspace('/api/workspace', 'PUT', { workspace, expectedRevision }, workspaceOwnerId);
 }
 
-async function writeCloudWorkspace(path: string, method: 'POST' | 'PUT', body: unknown): Promise<{ revision: number; workspace: unknown }> {
-  const response = await boundedFetch(`${ENKH_API_URL}${path}`, { method, credentials: 'include', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (!response.ok) throw new AdminApiError(response.status);
+async function writeCloudWorkspace(path: string, method: 'POST' | 'PUT', body: unknown, workspaceOwnerId?: string): Promise<{ revision: number; workspace: unknown }> {
+  if (!workspaceOwnerId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(workspaceOwnerId)) throw new AdminApiError(409);
+  const response = await boundedFetch(`${ENKH_API_URL}${path}`, { method, credentials: 'include', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Enkh-Workspace-Owner': workspaceOwnerId }, body: JSON.stringify(body) });
+  if (!response.ok) { const failure = await response.json(); throw new AdminApiError(response.status, failure?.error?.code === 'WORKSPACE_IDENTITY_CONFLICT' ? 'WORKSPACE_IDENTITY_CONFLICT' : undefined); }
   const payload = await response.json();
   return { revision: Number(payload.revision), workspace: payload.workspace };
 }
