@@ -1,0 +1,32 @@
+/* Reference corrections only: narrow grids, honest statuses, quote draft. */
+.state {font-size:12px;font-weight:600;color:#0B5FFF;background:#EEF3FF;border:1px solid #D6E3FF;border-radius:999px;padding:7px 11px;align-self:flex-start;line-height:1.5}
+.state-dark {background:#26305A;color:#C9D2E8;border-color:#2C3760}
+.store-unavailable {opacity:.72;cursor:default;transform:none!important;text-decoration:none}
+.preview-note {font-size:14px;line-height:1.6;color:#C9D2E8;margin:0}
+.preview-note.light {color:#4A5370}
+.quote-preview {padding:16px;border:1px solid #2C3760;border-radius:12px;line-height:1.6;background:#1B2340}
+.quote-preview h3 {margin:0 0 8px;font-size:18px}
+.quote-preview dl {margin:0}.quote-preview dt {color:#8FB3FF;font-size:13px;margin-top:8px}.quote-preview dd {margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.quote-preview button {margin-top:14px;border:0;border-radius:10px;padding:12px 16px;background:#fff;color:#10162B;font-weight:600;cursor:pointer}
+.quote-preview[hidden] {display:none}
+.floating-quote {position:fixed;right:24px;bottom:24px;z-index:50;display:flex;align-items:center;gap:10px;background:#0B5FFF;color:white;border-radius:999px;padding:14px 20px;font-size:15px;font-weight:600;box-shadow:0 8px 24px #0b5fff59}
+.floating-quote:hover{color:#fff}
+.skip-link{position:absolute;top:-100px;left:20px;background:#fff;padding:12px;z-index:100}.skip-link:focus{top:12px}
+button,input,textarea,select {font:inherit}input,textarea,select {max-width:100%}
+html.no-js .reveal{opacity:1;transform:none}
+@media(max-width:640px){#products>div,#work>div{grid-template-columns:minmax(0,1fr)!important}header>div{padding:16px!important}header nav a{min-height:36px;display:inline-flex;align-items:center}.floating-quote{right:16px;bottom:16px}#app>div{gap:24px!important}#contact{scroll-margin-top:20px}}
+/* V2.1: extend reference cards, typography and spacing without changing tokens. */
+body{font-family:Inter,system-ui,sans-serif;color:#10162B}
+.section-intro{margin:0 0 32px;font-size:17px;color:#4A5370;max-width:700px;line-height:1.6}
+.product-grid,.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.product-card{background:white;border:1px solid #E3E6EE;border-radius:18px;padding:28px;display:flex;flex-direction:column;gap:12px;min-width:0;min-height:300px}
+.product-card h3{margin:0;font-size:22px}.product-card>p{margin:0;font-size:16px;line-height:1.6;color:#4A5370}.product-card>a{margin-top:auto;padding-top:12px;font-weight:600;font-size:15px}
+.product-number{width:40px;height:40px;display:flex;align-items:center;color:#0B5FFF;font:700 22px Manrope,sans-serif}
+.state-neutral{color:#4A5370;background:#F7F8FA;border-color:#E3E6EE}
+.portfolio-note{font-size:13px;color:#4A5370;line-height:1.6;margin:20px 0 0}
+.service-card{background:#EEF3FF;border-radius:16px;padding:24px;scroll-margin-top:24px}.service-card h3{font-size:18px;margin:0 0 8px}.service-card p{font-size:15px;line-height:1.6;color:#3A4360;margin:0}
+.company-footer{border-top:1px solid #E3E6EE;background:white}.footer-grid{max-width:1200px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:1.2fr 1fr 1fr 1.2fr;gap:32px}.footer-grid nav{display:flex;flex-direction:column;gap:12px;min-width:0}.footer-grid h3{font-size:16px;margin:0 0 4px;color:#10162B}.footer-grid a{font-size:14px;color:#3A4360}.footer-grid p{font-size:14px;color:#4A5370;line-height:1.6;margin:12px 0 0}.footer-grid .footer-brand{font:800 20px Manrope,sans-serif;color:#10162B}.footer-bottom{max-width:1200px;margin:auto;padding:20px 24px;border-top:1px solid #E3E6EE;color:#4A5370;font-size:13px}
+.product-detail{max-width:900px;margin:0 auto;padding:72px 24px 88px;min-height:65vh}.detail-eyebrow{font-size:13px;color:#0B5FFF;font-weight:600;letter-spacing:.08em;margin-top:40px}.product-detail h1{font-size:48px;line-height:1.15;margin:16px 0}.detail-lead{font-size:20px;line-height:1.6;color:#4A5370;margin:0 0 24px}.detail-content{background:white;border:1px solid #E3E6EE;border-radius:18px;padding:32px;margin:32px 0}.detail-content h2{font-size:24px;margin:0 0 16px}.detail-content p{font-size:17px;line-height:1.8;margin:0 0 16px;color:#3A4360}.detail-contact{display:inline-block;background:#0B5FFF;color:white;padding:14px 22px;border-radius:10px;font-weight:600}.detail-contact:hover{color:white}
+@media(max-width:1000px){.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.product-grid,.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.product-grid,.service-grid,.footer-grid{grid-template-columns:minmax(0,1fr)}.product-card{min-height:280px}.footer-grid{padding:36px 24px;gap:28px}.product-detail{padding:48px 20px 64px}.product-detail h1{font-size:36px}.detail-content{padding:24px}}

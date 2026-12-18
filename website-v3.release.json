@@ -1,0 +1,246 @@
+{
+  "releaseSha256": "aae38e6eff2762bc50187bacff4a0999211be09e64ff30664369514c8f966594",
+  "recipient": "enkhsystem@gmail.com",
+  "files": [
+    {
+      "path": "404.html",
+      "bytes": 497,
+      "sha256": "1615d2969f40eee8f33be6e5bf5e85fb1a1d393278ae10be2304eba6ad65b02f"
+    },
+    {
+      "path": "assets/icons/favicon.svg",
+      "bytes": 251,
+      "sha256": "e1aaae9882ec9c5a00fb69d44724fa7b2bfb9ae0dc339b93a0514100b080135f"
+    },
+    {
+      "path": "assets/icons/logo.svg",
+      "bytes": 251,
+      "sha256": "e1aaae9882ec9c5a00fb69d44724fa7b2bfb9ae0dc339b93a0514100b080135f"
+    },
+    {
+      "path": "assets/images/og.png",
+      "bytes": 86623,
+      "sha256": "9bc9f171508dd16ea11361644a0090b53ae228021a6d28d6704e0c421aca8622"
+    },
+    {
+      "path": "assets/images/README.txt",
+      "bytes": 369,
+      "sha256": "283ee4d0b4725c16e21183af409cdeb0d22bdcd7810bb7a04750e7d294c977e3"
+    },
+    {
+      "path": "css/fonts.css",
+      "bytes": 8062,
+      "sha256": "29d981d6a96a96cc8f4054d0475c6bad15f59d3c737fad95aa120334e5ebd849"
+    },
+    {
+      "path": "css/style.css",
+      "bytes": 3524,
+      "sha256": "1072558e7ff1aa091cd75a9f5a69c5c3e57a5b1fba06a848d7d416107be51e41"
+    },
+    {
+      "path": "css/v2.css",
+      "bytes": 4812,
+      "sha256": "7383cec814bce6ee6ef1861e0e0310e52844cee8160f6bb90801324daf28516b"
+    },
+    {
+      "path": "css/v3.css",
+      "bytes": 2601,
+      "sha256": "bbf4828f302ea54a82589cb7789f01beb64a17b99410a74c98c8e3d0bd3c2f9b"
+    },
+    {
+      "path": "en/index.html",
+      "bytes": 21851,
+      "sha256": "d5754f5675dffea5efd92fb96722dca2824e43dbc9d48b7c37dbac4add8a9230"
+    },
+    {
+      "path": "en/privacy/index.html",
+      "bytes": 7027,
+      "sha256": "ddf1267aab8b7c368073f4efdd2be4d621eda6685ff820cf9d230a4ada643e6b"
+    },
+    {
+      "path": "en/products/anar-a1/index.html",
+      "bytes": 5765,
+      "sha256": "04b39473bef6d9368c7639ac4782e548680d7c26a3d923bcb6534aad537c8de2"
+    },
+    {
+      "path": "en/products/enkh-ai/index.html",
+      "bytes": 5618,
+      "sha256": "bf32ce34d4eed1f12eaa498d36354cd0ae461755f6530f0606a4e43751763ad0"
+    },
+    {
+      "path": "en/products/nomadic-knowledge/index.html",
+      "bytes": 5728,
+      "sha256": "7d7a832a2967152dabb25eda92f3d75407362d28e14f7b69326880749bb70cd1"
+    },
+    {
+      "path": "en/products/solongo-trans/index.html",
+      "bytes": 5668,
+      "sha256": "0cc42af85b9ff03d8c5fc85cfa27269ccef8170564d93992aa674c7ebd3bb703"
+    },
+    {
+      "path": "en/products/urag/index.html",
+      "bytes": 5639,
+      "sha256": "2ef41255a5000fb6d1a7737803b0352f089f723be02e33a8502c29d4b480f846"
+    },
+    {
+      "path": "en/products/zahialga/index.html",
+      "bytes": 5593,
+      "sha256": "5d95f3106a321fb6b9bdf72c781505eed7515e9203fc69965a8c876b4ac35b26"
+    },
+    {
+      "path": "en/terms/index.html",
+      "bytes": 6273,
+      "sha256": "7329bc06f10b13ca13298b097cbff14b2f09edf1f93b691b78d79d65592be98f"
+    },
+    {
+      "path": "fonts/inter-cyrillic-ext.woff2",
+      "bytes": 25988,
+      "sha256": "3dbdfc81234bd786067d769931f1d0906c68d28680f642b5a3f2de7b46abb0fe"
+    },
+    {
+      "path": "fonts/inter-cyrillic.woff2",
+      "bytes": 18780,
+      "sha256": "1edcfd00add24ab7d3d5615c581ebcfcb05f18490679092d25ed39551dba086c"
+    },
+    {
+      "path": "fonts/inter-latin-ext.woff2",
+      "bytes": 85164,
+      "sha256": "8bfb02595f5ea5b0869793008207c2b3cd9f8bebb4760c53f761c23c5d80b110"
+    },
+    {
+      "path": "fonts/inter-latin.woff2",
+      "bytes": 48368,
+      "sha256": "7607354f1c7c3affaa83d5efbc70b35528d5f4a9d2976f5537c21a5ffc9caa90"
+    },
+    {
+      "path": "fonts/manrope-cyrillic-ext.woff2",
+      "bytes": 2588,
+      "sha256": "3c09135e88bbfcd848e99be137710afbb615a8d9a73c5c48e6cb0245a162af1d"
+    },
+    {
+      "path": "fonts/manrope-cyrillic.woff2",
+      "bytes": 14352,
+      "sha256": "447c49583b1b735cc6f566151db1d24354cec41076c55dd98455cfbde9e806c1"
+    },
+    {
+      "path": "fonts/manrope-latin-ext.woff2",
+      "bytes": 15160,
+      "sha256": "2f7335119075b2079f1d882530bbc18728461612bf90743203d73a74a48f4d9b"
+    },
+    {
+      "path": "fonts/manrope-latin.woff2",
+      "bytes": 24532,
+      "sha256": "8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e"
+    },
+    {
+      "path": "index.html",
+      "bytes": 26942,
+      "sha256": "ceff7b6d4c1afdf84187036e6a602b6cd061af86de4fcbd7d2bcae005955dee9"
+    },
+    {
+      "path": "js/main.js",
+      "bytes": 5260,
+      "sha256": "66944cd7f26dd4c81e0c99313528262051f62a177d2269a395240b6b97e1b4f9"
+    },
+    {
+      "path": "privacy/index.html",
+      "bytes": 8764,
+      "sha256": "43a4ea601d2580d603e6104c82303652b3b097cd345c0f4b7675306b51bdc6cf"
+    },
+    {
+      "path": "products/anar-a1/index.html",
+      "bytes": 6546,
+      "sha256": "3b6a457c2eec3be3cf2be6dfdce792b8d87fa52e59d0c519733e0a1da113d96d"
+    },
+    {
+      "path": "products/enkh-ai/index.html",
+      "bytes": 6268,
+      "sha256": "5d9b8e3c6b64a876ee3bfa4c8918643f53bfbd1acac871c0c7116b3fb380446a"
+    },
+    {
+      "path": "products/nomadic-knowledge/index.html",
+      "bytes": 6330,
+      "sha256": "39d5f60a0010cd3e0e86dc9db04dc94796dbcd7b879576a29d86f4179953f5dd"
+    },
+    {
+      "path": "products/solongo-trans/index.html",
+      "bytes": 6342,
+      "sha256": "28ddc4e0d657210d00afa233033b0218d77ed339f66dc7d9ac3cc13fb32ff1f5"
+    },
+    {
+      "path": "products/urag/index.html",
+      "bytes": 6337,
+      "sha256": "967cbf8639f79256da304742fb6c18fb7c0d9f189d6f5219b604bfca97ea0e62"
+    },
+    {
+      "path": "products/zahialga/index.html",
+      "bytes": 6243,
+      "sha256": "79a9aea4ce3839b9f71b284e8de0c46f6994e47669b5aa0f0af6bf5da93a079f"
+    },
+    {
+      "path": "robots.txt",
+      "bytes": 68,
+      "sha256": "5f38f588926362ebb7b4b460172d151df45e73cda4f700c373f3989dc0cee76d"
+    },
+    {
+      "path": "sitemap.xml",
+      "bytes": 1793,
+      "sha256": "c1a81f3db11f3b749c3ec3164262e12afebffa65038e0fa68b71d88c9e0f64a5"
+    },
+    {
+      "path": "terms/index.html",
+      "bytes": 7461,
+      "sha256": "7ca86aaaa4f059c4fef6ab7b73fc4ec1d92e9494c7b7093d2c63157d725b2dfa"
+    },
+    {
+      "path": "zh/index.html",
+      "bytes": 21110,
+      "sha256": "0a2c4b3dc2018f12c0dba7876e0589b8f03485026ed7b045b35555bd2785a0dd"
+    },
+    {
+      "path": "zh/privacy/index.html",
+      "bytes": 6799,
+      "sha256": "94e059ff7ada030415fbcfcea6e68b45a9e06fba9c80fff3e49082ce89324a7b"
+    },
+    {
+      "path": "zh/products/anar-a1/index.html",
+      "bytes": 5622,
+      "sha256": "44f7bbf4ffe12dd783af4ebe0d31e68814813c1d08615ae8eee623a55a98cfed"
+    },
+    {
+      "path": "zh/products/enkh-ai/index.html",
+      "bytes": 5479,
+      "sha256": "667e5e598a0e70ca71d2a6d012ef902d84f8dfcd570bf7af5b152f1776f4e649"
+    },
+    {
+      "path": "zh/products/nomadic-knowledge/index.html",
+      "bytes": 5577,
+      "sha256": "4ddebc8df8f9d7ed297fc21a2a3583e6db7c287dc63730b0cf1ed4e2f6ca0ae5"
+    },
+    {
+      "path": "zh/products/solongo-trans/index.html",
+      "bytes": 5517,
+      "sha256": "37ccbb7a202cb9e58b1c4ac6bdb281747deff96d0cd79619310f4c4fa704f54a"
+    },
+    {
+      "path": "zh/products/urag/index.html",
+      "bytes": 5502,
+      "sha256": "39651d78f2edff53ea7d4e1026618c806ee9daf32fe001fcd0769088b941baa4"
+    },
+    {
+      "path": "zh/products/zahialga/index.html",
+      "bytes": 5442,
+      "sha256": "f36e324a2f0ae6b351c113e6bb084bd9b89473aee2d86c00b47a3c3bde17731a"
+    },
+    {
+      "path": "zh/terms/index.html",
+      "bytes": 6052,
+      "sha256": "d606fbdb87bc1a8a7f47cdd599c7615622fc85a9d776c73efc3cb5a965574a26"
+    },
+    {
+      "path": "_headers",
+      "bytes": 409,
+      "sha256": "061e554c68996fe7ba2b81ee607db76d98996483609880c6548a416cd2914e01"
+    }
+  ]
+}
