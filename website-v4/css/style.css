@@ -1,0 +1,72 @@
+/* Enkh Systems — үндсэн стиль.
+   Ихэнх загвар (өнгө, хэмжээ, байрлал) index.html дотор inline style-аар
+   анхны загвартай яг адилхан хадгалагдсан. Энэ файлд суурь, responsive,
+   анимейшн байна. */
+
+:root {
+  --navy: #10162B;
+  --blue: #0B5FFF;
+  --blue-dark: #0846BF;
+  --bg: #F7F8FA;
+  --line: #E3E6EE;
+  --text-2: #3A4360;
+  --text-3: #4A5370;
+  --tint: #EEF3FF;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); }
+img, svg { max-width: 100%; }
+
+a { color: var(--blue); text-decoration: none; transition: color .15s ease, background-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+a:hover { color: var(--blue-dark); }
+h1, h2, h3 { font-family: Manrope, Inter, sans-serif; }
+
+/* Товчлууруудын hover (өнгө өөрчлөхгүй, бага зэрэг өргөгдөнө) */
+a[style*="border-radius: 10px"]:hover,
+a[style*="border-radius: 12px"]:hover,
+button:hover { transform: translateY(-1px); }
+button { transition: transform .15s ease, box-shadow .15s ease; font-family: inherit; }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+input:focus, textarea:focus { outline: 2px solid var(--blue); outline-offset: 0; }
+
+/* Contact маягт дахь placeholder өнгө */
+#contact input::placeholder, #contact textarea::placeholder { color: #8A96B8; }
+
+/* ---- AI туслах ---- */
+.ai-panel[hidden] { display: none !important; }
+.ai-panel { animation: ai-pop .18s ease-out; transform-origin: bottom right; }
+@keyframes ai-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.ai-msg-user { align-self: flex-end; background: var(--blue); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.5; max-width: 85%; }
+.ai-msg-bot  { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; line-height: 1.5; color: var(--navy); max-width: 90%; }
+#ai-log { display: flex; flex-direction: column; gap: 10px; max-height: 260px; overflow-y: auto; }
+
+/* ---- Гүйлгэхэд гарч ирэх анимейшн ---- */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+.reveal.is-visible { opacity: 1; transform: none; }
+.no-js .reveal { opacity: 1; transform: none; }
+
+/* Маягт илгээгдсэний мэдэгдэл */
+.form-note { margin: 0; font-size: 14px; color: #8FB3FF; }
+
+/* ---- Responsive ---- */
+@media (max-width: 900px) {
+  header nav { order: 3; width: 100%; gap: 16px !important; overflow-x: auto; white-space: nowrap; padding-bottom: 4px; }
+}
+@media (max-width: 640px) {
+  #top > div { padding: 64px 20px 56px !important; }
+  #top h1 { font-size: 38px !important; }
+  #top p { font-size: 17px !important; }
+  section h2 { font-size: 28px !important; }
+  #app > div, #contact > div, #about > div { padding: 28px !important; }
+  section[id] { padding-left: 16px !important; padding-right: 16px !important; }
+  header > div > div a[href="#contact"] { padding: 10px 14px !important; font-size: 14px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .reveal { opacity: 1; transform: none; }
+}
