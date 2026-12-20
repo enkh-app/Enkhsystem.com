@@ -1,1 +1,1 @@
-globalThis.EnkhEdgeConfig=Object.freeze({version:'WEBSITE_V4_3_PREVIEW',enabled:false,pilotOrigin:'https://enkh-edge-ai-pilot-v1-1.nasaa25121.workers.dev',parentOrigins:Object.freeze(['https://enkhsystems.com','https://website-v4-3-ai.enkhsystem-com.pages.dev'])});
+globalThis.EnkhEdgeConfig=Object.freeze({version:'WEBSITE_V4_3_PRODUCTION_OFF',enabled:true,responseMode:'LIVE_AI',pilotOrigin:'https://enkh-edge-ai-pilot-v1-1.nasaa25121.workers.dev',parentOrigins:Object.freeze(['https://enkhsystems.com'])});

@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'..'),source=path.join(root,'website-v4-3'),output=path.join(root,'dist');
 function fail(code){throw new Error(code)}
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'website-v4-3.release.json'),'utf8'));
-if(manifest.releaseSha256!=='4e22a08c5af0e8d8da377a923b54271b6a3d3eb46989d84f1306a214895cc89c')fail('RELEASE_IDENTITY_MISMATCH');
+if(manifest.releaseSha256!=='f3b6b3d8e124a8a7122d17e6ba1da59d72b0889cd345aabe51df718f75438c4c')fail('RELEASE_IDENTITY_MISMATCH');
 if(!Array.isArray(manifest.files)||manifest.files.length!==77)fail('RELEASE_FILE_COUNT_MISMATCH');
 const files=[];
 function list(dir,base=''){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const name=base+e.name;if(e.isSymbolicLink())fail('SYMLINK_NOT_ALLOWED');if(e.isDirectory())list(path.join(dir,e.name),name+'/');else if(e.isFile())files.push(name);else fail('UNSUPPORTED_ENTRY')}}

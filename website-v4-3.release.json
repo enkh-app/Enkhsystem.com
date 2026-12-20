@@ -1,15 +1,15 @@
 {
-  "releaseSha256": "4e22a08c5af0e8d8da377a923b54271b6a3d3eb46989d84f1306a214895cc89c",
+  "releaseSha256": "f3b6b3d8e124a8a7122d17e6ba1da59d72b0889cd345aabe51df718f75438c4c",
   "files": [
-    {
-      "path": "404.html",
-      "bytes": 834,
-      "sha256": "a00ba1309d1a05865326fb54ce6f9df5be3d5324e817407198e2d9946fc3dad5"
-    },
     {
       "path": "_headers",
       "bytes": 409,
       "sha256": "061e554c68996fe7ba2b81ee607db76d98996483609880c6548a416cd2914e01"
+    },
+    {
+      "path": "404.html",
+      "bytes": 834,
+      "sha256": "a00ba1309d1a05865326fb54ce6f9df5be3d5324e817407198e2d9946fc3dad5"
     },
     {
       "path": "assets/icons/favicon.svg",
@@ -22,14 +22,14 @@
       "sha256": "e1aaae9882ec9c5a00fb69d44724fa7b2bfb9ae0dc339b93a0514100b080135f"
     },
     {
-      "path": "assets/images/README.txt",
-      "bytes": 369,
-      "sha256": "283ee4d0b4725c16e21183af409cdeb0d22bdcd7810bb7a04750e7d294c977e3"
-    },
-    {
       "path": "assets/images/og.png",
       "bytes": 86623,
       "sha256": "9bc9f171508dd16ea11361644a0090b53ae228021a6d28d6704e0c421aca8622"
+    },
+    {
+      "path": "assets/images/README.txt",
+      "bytes": 369,
+      "sha256": "283ee4d0b4725c16e21183af409cdeb0d22bdcd7810bb7a04750e7d294c977e3"
     },
     {
       "path": "command-center/index.html",
@@ -203,13 +203,13 @@
     },
     {
       "path": "js/edge-config.js",
-      "bytes": 266,
-      "sha256": "79185ed4812fce7bc052e9ad158d214c3c16532090d1a187e52e4d2cf10a5d3c"
+      "bytes": 244,
+      "sha256": "c4b6fafab681ae1e5366dfc6c3deaf008c573dcde5fb7fcf74a5e2c65264ef26"
     },
     {
       "path": "js/edge-integration.js",
-      "bytes": 9576,
-      "sha256": "321dbc783915cb8c89592d51e6a09936594b18dba3644bab18481d58a3b95812"
+      "bytes": 9606,
+      "sha256": "de15a73bf754009f8e6b1ff240f0dcfe46cd19ce9d6a0bce533c726b43395c96"
     },
     {
       "path": "js/main.js",
