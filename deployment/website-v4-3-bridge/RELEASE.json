@@ -1,0 +1,19 @@
+{
+  "frontendReleaseSha256": "f3b6b3d8e124a8a7122d17e6ba1da59d72b0889cd345aabe51df718f75438c4c",
+  "workerModuleSha256": "c0b3eab5671a6813b7ef31ba5bdb388f73e65b1b1b65ac26f98309ac7b7c9b29",
+  "parentOrigin": "https://enkhsystems.com",
+  "workerMode": "OFF",
+  "inferenceApproval": "NO",
+  "providerAdapter": "unchanged from completed LIVE staging acceptance",
+  "ledgerBaseline": {
+    "counter": 3,
+    "max": 10,
+    "heldMicroUsd": 1689,
+    "auditCount": 1
+  },
+  "bridgeAssets": {
+    "bridge.js": "a589810598836251c214deebcf5dfb2cfc7407509efa77b783f021fd4ebcc71e",
+    "bridge.css": "7720803f420a6e1597c7b98da9694f312abc73b634aad5d51944e4820e3ea54e",
+    "index.html": "c7579c7dfe8d58ce69c79fa8714464ef6765a540a13584c04bc3d1a8f7cb184b"
+  }
+}

@@ -1,11 +1,11 @@
 'use strict';
 // Copy the approved static release only. Never execute the preserved AI frontend.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const root=path.resolve(__dirname,'..'),source=path.join(root,'website-v4-2'),output=path.join(root,'dist');
+const root=path.resolve(__dirname,'..'),source=path.join(root,'website-v4-3'),output=path.join(root,'dist');
 function fail(code){throw new Error(code)}
-const manifest=JSON.parse(fs.readFileSync(path.join(root,'website-v4-2.release.json'),'utf8'));
-if(manifest.releaseSha256!=='e5e6dae8388c3680d36523cd6634376e2d36ddfeb30af9870f6cd3d71bce9911')fail('RELEASE_IDENTITY_MISMATCH');
-if(!Array.isArray(manifest.files)||manifest.files.length!==74)fail('RELEASE_FILE_COUNT_MISMATCH');
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'website-v4-3.release.json'),'utf8'));
+if(manifest.releaseSha256!=='f3b6b3d8e124a8a7122d17e6ba1da59d72b0889cd345aabe51df718f75438c4c')fail('RELEASE_IDENTITY_MISMATCH');
+if(!Array.isArray(manifest.files)||manifest.files.length!==77)fail('RELEASE_FILE_COUNT_MISMATCH');
 const files=[];
 function list(dir,base=''){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const name=base+e.name;if(e.isSymbolicLink())fail('SYMLINK_NOT_ALLOWED');if(e.isDirectory())list(path.join(dir,e.name),name+'/');else if(e.isFile())files.push(name);else fail('UNSUPPORTED_ENTRY')}}
 list(source);if(files.length!==manifest.files.length)fail('UNEXPECTED_RELEASE_FILE');

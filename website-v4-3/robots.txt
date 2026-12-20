@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /login/
+Disallow: /portal/
+Disallow: /command-center/
+Disallow: /en/login/
+Disallow: /en/portal/
+Disallow: /en/command-center/
+Disallow: /zh/login/
+Disallow: /zh/portal/
+Disallow: /zh/command-center/
+Sitemap: https://enkhsystems.com/sitemap.xml
