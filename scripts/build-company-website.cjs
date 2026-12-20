@@ -1,10 +1,10 @@
 'use strict';
 // Copy the approved static release only. Never execute the preserved AI frontend.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const root=path.resolve(__dirname,'..'),source=path.join(root,'website-v4-3-stage'),output=path.join(root,'dist');
+const root=path.resolve(__dirname,'..'),source=path.join(root,'website-v4-3-live-stage'),output=path.join(root,'dist');
 function fail(code){throw new Error(code)}
-const manifest=JSON.parse(fs.readFileSync(path.join(root,'website-v4-3-stage.release.json'),'utf8'));
-if(manifest.releaseSha256!=='352669a3184b63b655cb19317b681c3160d5d285cc068ebec638811844fd9bf9')fail('RELEASE_IDENTITY_MISMATCH');
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'website-v4-3-live-stage.release.json'),'utf8'));
+if(manifest.releaseSha256!=='61155393dfdfcdd83d2029b1296b753a0f9c28cea30e14d22bcf2c7475d8a751')fail('RELEASE_IDENTITY_MISMATCH');
 if(!Array.isArray(manifest.files)||manifest.files.length!==77)fail('RELEASE_FILE_COUNT_MISMATCH');
 const files=[];
 function list(dir,base=''){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const name=base+e.name;if(e.isSymbolicLink())fail('SYMLINK_NOT_ALLOWED');if(e.isDirectory())list(path.join(dir,e.name),name+'/');else if(e.isFile())files.push(name);else fail('UNSUPPORTED_ENTRY')}}
